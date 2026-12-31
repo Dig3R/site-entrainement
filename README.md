@@ -42,6 +42,7 @@ Huit thèmes de mécanique et quatre d'anglais. Un thème est toujours rangé pa
 | `js/contenu/multi.js` | les questions à plusieurs bonnes réponses, notées comme sur Maki |
 | `js/contenu/etudes.js` | les études de cas et leur réponse type |
 | `js/contenu/lecons.js`, `cours.js`, `methodes.js`, `poutres.js` | les cours, l'essentiel de chaque thème, les méthodes, le solveur de poutres |
+| `js/etat.js` | la progression : enregistrement, réunion de plusieurs onglets ou appareils, copies de secours, lien de reprise |
 | `js/temps.js` | le temps de travail, par jour et par thème |
 | `js/*.js` | le fonctionnement du site |
 | `css/site.css` | l'apparence |

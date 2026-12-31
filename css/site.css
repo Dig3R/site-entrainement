@@ -140,6 +140,8 @@ body{padding-bottom:62px}.en-quiz .basn{display:none}body.en-quiz{padding-bottom
 /* examens, bilan */
 .exam{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:18px 0;border-top:1px solid var(--line)}.exam p{margin:4px 0;text-align:left}.exam h2{font-size:24px}.exam .fruit circle{stroke:var(--mut)}.exam .fruit.ok circle{stroke:#b86a10}.exam .fruit.mi circle{fill:var(--soft)}.exam .fruit text{fill:var(--ink)}.exam .fruit.ok text{fill:#10182b}.exam .tige{stroke:var(--mut)}@media(max-width:560px){.exam{grid-template-columns:60px minmax(0,1fr)}.exam .btn{grid-column:1/-1}}
 .lb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 46px;gap:14px;align-items:center;min-height:50px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}.lb b{font:700 18px/1.15 var(--titre)}.lb:hover b{text-decoration:underline}.lb .nw{text-align:right}
+.repris{background:#fff;color:#10182b;border-left:8px solid var(--orange);border-radius:10px;padding:12px 14px;margin:0 0 18px;font-weight:600;text-align:left}
+.tps small{flex-basis:100%;font-size:15px}.rt{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}.rt input{width:84px;min-height:48px;padding:0 12px;margin:0 6px 0 12px;border:2px solid var(--b2);border-radius:12px;background:var(--bg);font-size:20px;font-weight:600}.rt label+label input{margin-left:0}
 .faible{margin:22px 0 0;text-align:left}.faible+.le{border-top:0;padding:4px 0 8px}#sauve textarea{min-height:110px;font-size:14px;margin-top:6px}
 
 /* cours */

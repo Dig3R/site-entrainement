@@ -5,10 +5,10 @@ const LEGENDE = [['ok', 'acquis'], ['mi', 'commencé'], ['su', 'maintenant']].ma
 const accueil = () => {
   const s = suite();
   rendre(`<div class="bande acc"><div class="w acc-l">
-<section class="mnt"><h1>${s.titre}</h1><a class="suite" ${vers(s.c)}><b>${s.t}</b><small>${s.s}</small></a><a class="tps" id="tps" href="#bilan" aria-label="Temps de travail">${bandeTemps()}</a></section>
+<section class="mnt">${repris ? `<p class="repris" role="status">${repris}</p>` : ''}<h1>${s.titre}</h1><a class="suite" ${vers(s.c)}><b>${s.t}</b><small>${s.s}</small></a><a class="tps" id="tps" href="#bilan" aria-label="Temps de travail">${bandeTemps()}</a></section>
 <section class="arb" aria-label="Mon arbre"><div class="foret"><div id="ar-meca"></div><div id="ar-en"></div></div><p class="leg">${LEGENDE}</p></section>
 <section id="jour"></section></div></div>`, 'v-acc');
-  dessinerArbre(); jour();
+  repris = ''; dessinerArbre(); jour();
 };
 const dessinerArbre = force => {
   const s = suite().c.p;
@@ -50,6 +50,7 @@ const ligneJ = e => {
   const p = PAS[e.pas || e.id];
   if (e.k === 'lu') return [p?.t || 'Page', 'lu', 1];
   if (e.k === 'oral') return [p?.t || 'Oral', 'fait', 1];
+  if (e.k === 'remis') return ['Progression remise à la main', pl(+e.n || 0, 'étape'), 1];
   if (e.k === 'serie') return [e.pas ? p?.t : e.id === 'erreurs' ? 'Mes erreurs' : nom(e.id), `${nb1(e.ok)} sur ${e.n}`, e.ok / e.n >= .8];
   if (e.k === 'exo') return [`Poutres, niveau ${e.id}`, e.ok ? `réussi en ${duree(e.s)}` : 'terminé avec de l\'aide', e.ok];
   if (e.k === 'niveau') return [`Poutres, niveau ${e.id}`, 'validé', 1];
@@ -70,29 +71,59 @@ ${f.map(([k, v]) => `<p class="faible">${nom(k)} : ${pc(v)} de réussite. Relis 
 ${bilanTemps()}
 <h2>Thème par thème</h2>${BRANCHES.map(b => { const v = deBranche(b); return `<a class="lb" href="#b-${b.id}"><b>${b.t}${tempsBranche(b.id) >= 60 ? `<small>${hm(tempsBranche(b.id))}</small>` : ''}</b><span class="bar"><i style="width:${v.p * 100}%"></i></span><span class="nw">${v.ok}/${v.n}</span></a>`; }).join('')}${horsBranches()}
 <h2>Journal</h2>${js.length ? js.map((d, k) => { const l = S.j.filter(e => jourDe(new Date(e.t)) === d); return `<details ${k ? '' : 'open'}><summary>${new Date(d + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} <span class="mut">${pl(l.length, 'ligne')}</span></summary><div>${journal(l.reverse())}</div></details>`; }).join('') : '<p>Chaque cours lu et chaque exercice s\'inscrira ici, avec l\'heure et le résultat.</p>'}
-<h2>Réglages</h2><details><summary>Reprendre sur un autre appareil</summary><div><p id="synchro">${Sync.texte()}</p><div class="row"><button class="btn g" data-sauve="copier">Copier ma progression</button><button class="btn g" data-sauve="coller">Coller une progression</button><button class="lien" data-sauve="zero">Tout effacer</button></div><div id="sauve"></div></div></details>${appli()}
+<h2>Ma progression</h2><p id="synchro">${Sync.texte()}</p>
+<a class="btn" href="#retrouver">Retrouver ma progression</a>
+<details><summary>Passer sur un autre appareil</summary><div><p>Crée un lien qui contient ta progression, puis ouvre-le là-bas. Les deux progressions se réunissent, rien n'est effacé.</p><div class="row"><button class="btn g" data-sauve="copier">Créer le lien</button><button class="btn g" data-sauve="coller">Coller un lien</button></div><div id="sauve"></div></div></details>${appli()}
 <details><summary>Nouveautés du site</summary><div>${NOUVEAUTES.map(([d, l]) => `<h3>${d}</h3><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}</div></details>`);
 };
-const sauvegarde = a => {
+const heure = t => new Date(t).toLocaleString('fr-FR', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+// ce que contient un autre état : [temps, étapes]
+const resume = x => { const g = S; S = Object.assign(vide(), x); try { return [hm(secondes()), pl(deCote().ok, 'étape')]; } finally { S = g; } };
+const sauvegarde = async a => {
   const z = $('sauve');
-  if (a === 'copier') { const t = JSON.stringify(S); z.innerHTML = '<label for="zs">Copie ce texte, puis colle-le sur l\'autre appareil.</label><textarea id="zs" readonly></textarea><p id="zm" class="mut"></p>'; $('zs').value = t; $('zs').select(); navigator.clipboard?.writeText(t).then(() => { $('zm').textContent = 'Copié.'; }, () => { $('zm').textContent = 'Sélectionne tout le texte et copie-le.'; }); }
-  if (a === 'coller') { z.innerHTML = '<label for="zs">Colle ici le texte copié sur l\'autre appareil.</label><textarea id="zs"></textarea><div class="row"><button class="btn" data-sauve="reunir">Réunir les deux progressions</button></div><p id="zm" class="mut"></p>'; $('zs').focus(); }
-  if (a === 'reunir') { try { const x = JSON.parse($('zs').value); if (!x || typeof x !== 'object' || !x.a) throw 0; S = reunir(S, { ...x, z: S.z }); save(); bilanPage(); scrollTo(0, 0); } catch (e) { $('zm').textContent = 'Ce texte n\'est pas une progression. Copie-le en entier, de la première à la dernière accolade.'; } }
-  if (a === 'zero') z.innerHTML = '<p><b>Effacer toutes tes réponses, tes niveaux et ton journal ?</b> C\'est définitif, sur tous tes appareils.</p><div class="row"><button class="btn rouge" data-sauve="oui">Oui, tout effacer</button><button class="btn g" data-sauve="non">Garder ma progression</button></div>';
-  if (a === 'non') z.innerHTML = '';
-  if (a === 'oui') { S = vide(); S.z = Date.now(); save(); E = null; garderExo(); location.hash = 'accueil'; }
+  if (a === 'copier') {
+    const u = await lienDe();
+    z.innerHTML = `<label for="zs">Envoie-toi ce lien, puis ouvre-le sur l'autre appareil.</label><textarea id="zs" readonly></textarea><div class="row"><button class="btn go" data-sauve="${navigator.share ? 'partager' : 'copie'}">${navigator.share ? 'Envoyer le lien' : 'Copier le lien'}</button></div><p id="zm" class="mut"></p>`;
+    $('zs').value = u;
+  }
+  if (a === 'partager') navigator.share({ title: 'Ma progression', url: $('zs').value }).catch(() => {});
+  if (a === 'copie') { $('zs').select(); navigator.clipboard?.writeText($('zs').value).then(() => { $('zm').textContent = 'Copié.'; }, () => { $('zm').textContent = 'Sélectionne tout le texte et copie-le.'; }); }
+  if (a === 'coller') { z.innerHTML = '<label for="zs">Colle ici le lien créé sur l\'autre appareil.</label><textarea id="zs"></textarea><div class="row"><button class="btn go" data-sauve="reunir">Réunir les deux progressions</button></div><p id="zm" class="mut"></p>'; $('zs').focus(); }
+  if (a === 'reunir') { try { reprendre(await deballer($('zs').value)); repris = `C'est réuni : ${resume(S).join(' de travail, ')}.`; location.hash = 'accueil'; } catch (e) { $('zm').textContent = 'Ce lien est incomplet. Copie-le en entier.'; } }
+  if (a === 'zero') $('effacer').innerHTML = '<p><b>Effacer toutes tes réponses, tes niveaux, ton temps et ton journal ?</b></p><div class="row"><button class="btn rouge" data-sauve="oui">Oui, tout effacer</button><button class="btn g" data-sauve="non">Garder ma progression</button></div>';
+  if (a === 'non') $('effacer').innerHTML = '';
+  if (a === 'oui') { dernier = 0; secourir(JSON.stringify(S)); S = vide(); S.z = Date.now(); save(); E = null; garderExo(); location.hash = 'accueil'; }
+};
+// ---- retrouver : les copies de secours, ou tout recocher à la main
+let repris = '';
+const retrouver = () => {
+  const l = secours(), [t] = resume(S), s = secondes(), fait = p => acquis(p) && !S.f[p.id];
+  page(retour('bilan', 'Bilan'), 'Retrouver ma progression', `Pour l'instant : ${t} de travail, ${surN(deCote())}.`, `
+${l.length ? `<section class="part"><h2>Reprendre une copie de secours</h2><p class="mut">Le site en fait une toutes les dix minutes. Reprendre une copie n'efface rien.</p><ul class="taches">${l.map((x, i) => { let r = ['', '']; try { r = resume(JSON.parse(x.s)); } catch (e) {} return `<li><span>${heure(x.t)}<br><span class="mut">${r.join(', ')}</span></span><button class="btn g" data-copie="${i}">Reprendre</button></li>`; }).join('')}</ul></section>` : ''}
+<section class="part"><h2>Remettre à la main</h2><p>Indique ton temps, coche ce que tu avais fait, puis enregistre tout en bas.</p>
+<p class="rt"><label>Temps total<input id="rh" type="number" inputmode="numeric" min="0" max="300" value="${s / 3600 | 0}"> h</label><label><input id="rm" type="number" inputmode="numeric" min="0" max="59" aria-label="Minutes" value="${Math.round(s % 3600 / 60)}"> min</label></p></section>
+${BRANCHES.map(b => `<section class="part"><h2>${b.t}</h2><ul class="taches">${b.pas.map(p => `<li class="${fait(p) ? 'ok' : ''}"><input type="checkbox" id="f-${p.id}" data-remis="${p.id}" ${acquis(p) ? 'checked' : ''} ${fait(p) ? 'disabled' : ''}><label for="f-${p.id}">${p.t}</label><span class="mut nw">${p.part === 'cours' ? 'cours' : ''}</span></li>`).join('')}</ul></section>`).join('')}
+<div class="pied"><button class="btn go" data-remettre="1">Enregistrer ma progression</button></div>
+<div class="part"><button class="lien" data-sauve="zero">Tout effacer et repartir de zéro</button><div id="effacer"></div></div>`);
+};
+const remettre = () => {
+  let n = 0; document.querySelectorAll('[data-remis]:not(:disabled)').forEach(c => { const v = c.checked ? 1 : 0; if (v && !S.f[c.dataset.remis]) n++; if (v || S.f[c.dataset.remis]) S.f[c.dataset.remis] = v; });
+  const plus = (+$('rh').value || 0) * 3600 + (+$('rm').value || 0) * 60 - secondes();
+  if (plus >= 60) { const h = ((S.h[jourDe()] ??= {}).remis ??= {}); h.remis = (h.remis || 0) + Math.round(plus); }
+  noter('remis', { n }); repris = `C'est enregistré : ${resume(S).join(' de travail, ')}.`; location.hash = 'accueil';
 };
 
 // ---- navigation
-const PAGES = { accueil, planning, cours: sommaire, essentiel: essentielPage, examens, bilan: bilanPage, melange: () => niveau(0, true), pieges: piegesPage, mail: mailPage, 'jour-j': jourJPage, 'm-carte': cartePage, 'm-torseurs': torseurs, 'm-poutres': poutresPage, 'm-cas': casPage, 'm-formules': formules, 'm-rapide': rapide };
+const PAGES = { accueil, planning, cours: sommaire, essentiel: essentielPage, examens, bilan: bilanPage, retrouver, melange: () => niveau(0, true), pieges: piegesPage, mail: mailPage, 'jour-j': jourJPage, 'm-carte': cartePage, 'm-torseurs': torseurs, 'm-poutres': poutresPage, 'm-cas': casPage, 'm-formules': formules, 'm-rapide': rapide };
 // adresses d'avant le rangement du 31 décembre
 const REDIRIGE = { exercices: 'accueil', entrainement: 'accueil', methodes: 'cours', plans: 'b-plans', anglais: 'b-grammaire', niveaux: 'b-rdm', 'b-methodes': 'b-rdm', 'b-niveaux': 'b-rdm', 'b-statique': 'b-rdm', 'b-mouvement': 'b-calcul' };
-const ONGLET = h => /^(cours|essentiel|lecon|poutre|m-|pieges)/.test(h) ? 'cours' : /^(examens|jour-j)/.test(h) ? 'examens' : h === 'bilan' ? 'bilan' : 'accueil';
+const ONGLET = h => /^(cours|essentiel|lecon|poutre|m-|pieges)/.test(h) ? 'cours' : /^(examens|jour-j)/.test(h) ? 'examens' : /^(bilan|retrouver)/.test(h) ? 'bilan' : 'accueil';
 let premier = true, avantH = '';
 const route = () => {
   const h = location.hash.slice(1) || 'accueil', r = /^(niveau|poutre|lecon|oral|etude)-(\d+)$/.exec(h), n = r && +r[2];
   clearInterval(tick); clearInterval(ot);
   if (REDIRIGE[h]) return location.replace('#' + REDIRIGE[h]);
+  if (h.startsWith('reprise=')) return void deballer(h.slice(8)).then(x => { reprendre(x); repris = `C'est repris : ${resume(S).join(' de travail, ')}.`; }, () => { repris = 'Ce lien est incomplet. Crée-le de nouveau sur l\'autre appareil.'; }).then(() => location.replace('#accueil'));
   if (h === 'quiz') {
     if (!R) try { R = JSON.parse(sessionStorage.getItem('prepa-quiz')); } catch (e) { R = null; }
     if (!R) { location.replace('#accueil'); return; }
@@ -113,7 +144,7 @@ const route = () => {
   premier = false; avantH = h;
 };
 // après une synchronisation : on redessine, sauf au milieu d'un exercice
-const rafraichir = () => { const h = location.hash.slice(1); if (h === 'quiz' || /^(niveau-|melange|mail|oral-|etude-)/.test(h)) return; const y = scrollY; premier = true; route(); scrollTo(0, y); };
+const rafraichir = () => { const h = location.hash.slice(1); if (h === 'quiz' || /^(niveau-|melange|mail|oral-|etude-|retrouver)/.test(h)) return; const y = scrollY; premier = true; route(); scrollTo(0, y); };
 
 document.addEventListener('click', e => {
   const t = e.target.closest('button,a'); if (!t) return;
@@ -131,7 +162,9 @@ document.addEventListener('click', e => {
   if (d.cas) { ci = +d.cas; casVue(); if (innerWidth < 800) $('cz').scrollIntoView(); return; }
   if (d.lt) { $('lia').innerHTML = LIAIS(d.lt); $('lch').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === t)); return; }
   if (d.parler) return parler(+d.parler);
-  if (d.sauve) return sauvegarde(d.sauve);
+  if (d.sauve) return void sauvegarde(d.sauve);
+  if (d.copie) { try { reprendre({ ...JSON.parse(secours()[+d.copie].s), z: S.z }); repris = `C'est repris : ${resume(S).join(' de travail, ')}.`; location.hash = 'accueil'; } catch (e) {} return; }
+  if (d.remettre) return remettre();
   if (t.hash && t.hash === location.hash && t.hash !== '#quiz') route();
 });
 document.addEventListener('change', e => { const k = e.target.dataset?.tache; if (k) { S.p[k] = e.target.checked ? 1 : 0; save(); $('jour') ? jour() : planning(); $('t-' + k)?.focus({ preventScroll: true }); } });

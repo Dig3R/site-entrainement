@@ -63,9 +63,9 @@ const hm = s => { const m = Math.round(s / 60), h = m / 60 | 0; return h ? `${h}
 const secondes = (f = () => 1) => { let t = 0; for (const [d, ap] of Object.entries(S.h)) for (const th of Object.values(ap)) for (const [k, s] of Object.entries(th)) if (f(d, DEPLACES[k] || k)) t += s; return t; };
 const tempsJour = d => secondes(x => x === d), tempsBranche = b => secondes((_, k) => k === b);
 // le temps qui n'appartient à aucun thème
-const horsBranches = () => { const l = [[secondes((_, k) => k.startsWith('ex-')), 'en examen blanc'], [secondes((_, k) => k === 'divers'), 'sur l\'accueil, les listes et le bilan']].filter(x => x[0] >= 60).map(([s, t]) => `${hm(s)} ${t}`); return l.length ? `<p class="mut sm hors">Et aussi ${l.join(', ')}.</p>` : ''; };
+const horsBranches = () => { const l = [[secondes((_, k) => k.startsWith('ex-')), 'en examen blanc'], [secondes((_, k) => k === 'divers'), 'sur l\'accueil, les listes et le bilan'], [secondes((_, k) => k === 'remis'), 'remis à la main']].filter(x => x[0] >= 60).map(([s, t]) => `${hm(s)} ${t}`); return l.length ? `<p class="mut sm hors">Et aussi ${l.join(', ')}.</p>` : ''; };
 const coteDe = k => k.startsWith('ex-') ? k.slice(3) : BR[k]?.cote;
-const bandeTemps = () => { const a = tempsJour(jourDe()), t = secondes(); return `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 8.500V13l3 2M9.500 2.500h5"/></svg><span><b>${hm(a)}</b> aujourd'hui</span><span><b>${hm(t)}</b> en tout</span>`; };
+const bandeTemps = () => { const a = tempsJour(jourDe()), t = secondes(); return `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 8.500V13l3 2M9.500 2.500h5"/></svg><span><b>${hm(a)}</b> aujourd'hui</span><span><b>${hm(t)}</b> en tout</span><small>${enregistre ? `Enregistré à ${new Date(enregistre).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Ce navigateur n\'enregistre rien : ouvre le site hors navigation privée'}</small>`; };
 const direTemps = () => { const z = $('tps'); if (!z) return; const t = bandeTemps(); if (z.dataset.t !== t) { z.dataset.t = t; z.innerHTML = t; } };
 const bilanTemps = () => {
   const t = secondes(), a = tempsJour(jourDe()), js = [];

@@ -23,6 +23,7 @@ const surN = v => `${pl(v.ok, 'étape')} sur ${v.n}`;
 const idsDe = p => p.bq ? T[p.bq] : p.lot ? T[p.lot[0]].slice(p.lot[1], p.lot[2]) : p.pl !== undefined ? T.plan.filter(i => Q[i].pl === p.pl) : p.tx !== undefined ? T.lire.filter(i => Q[i].tx === p.tx) : p.au ? T.ecoute.filter(i => p.au.includes(+i.split('-')[1])) : [];
 // avancement d'une étape : [part de 0 à 1, texte court]
 const avance = p => {
+  if (S.f[p.id]) return [1, 'Fait'];
   if (p.lu !== undefined) return S.l[p.lu] ? [1, 'Lu'] : [0, ''];
   if (p.or) return S.l[p.or] ? [1, 'Fait'] : [0, ''];
   if (p.niv) { const o = S.niv[p.niv]?.ok || 0; return [borne(o / 3), o >= 3 ? 'Validé' : o ? `${o} sur 3` : '']; }

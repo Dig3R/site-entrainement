@@ -4,7 +4,7 @@ const fs = require('fs'), vm = require('vm'), path = require('path');
 const js = f => fs.readFileSync(path.join(__dirname, '../js/contenu', f), 'utf8');
 const c = vm.createContext({ console, document: { getElementById: () => null } });
 vm.runInContext('window=globalThis', c);
-for (const f of ['questions.js', 'traits.js', 'plans.js', 'exercices.js', 'cours.js', 'lecons.js', 'poutres.js', 'methodes.js', 'niveaux.js', 'solides.js', 'cao.js']) vm.runInContext(js(f), c, { filename: f });
+for (const f of ['questions.js', 'traits.js', 'plans.js', 'exercices.js', 'cours.js', 'lecons.js', 'poutres.js', 'methodes.js', 'niveaux.js', 'solides.js', 'cao.js', 'textes.js', 'arbre.js']) vm.runInContext(js(f), c, { filename: f });
 const { NIVEAUX, exercice, juge, calcule, nombre, PO } = c, N = +process.argv[2] || 300;
 let err = 0; const dit = (...a) => { if (err++ < 25) console.log('ERREUR', ...a); };
 const lire = s => calcule(s.replace(/<[^>]*>/g, ''));
@@ -55,5 +55,14 @@ c.MASSE.types.forEach((f, t) => { for (let i = 0; i < N; i++) { const q = f(); q
 // relief() ne dessine que le dessus et les côtés visibles : on compte alors les colonnes de matière
 function ferme(f) { const haut = f.filter(x => x.p.every(p => p[2] === x.p[0][2]) && x.p[0][2] > 0), aire = p => Math.abs(p.reduce((a, q, i) => { const z = p[(i + 1) % p.length]; return a + q[0] * z[1] - z[0] * q[1]; }, 0) / 2); const v = volume(f), col = haut.reduce((a, x) => a + aire(x.p) * x.p[0][2], 0); return f.some(x => x.p.every(p => p[2] === 0)) ? v : col; }
 for (const [k, s] of Object.entries(c.SCENES)) { if (s.n.length < 3 || s.n.includes(k) || s.n.some(x => !c.SCENES[x])) dit('scène', k, s.n); const h = c.SOL3.paire(s.a(), s.b()); if (casse.test(h) || h.length < 1500) dit('dessin', k); }
+// le plan du site : chaque thème de mécanique a un cours, des exercices et un essentiel ; le planning ne vise que des étapes qui existent
+const etapes = c.BRANCHES.flatMap(b => [...b.pas, ...(b.plus || [])]), ids = new Set(etapes.map(p => p.id));
+if (ids.size !== etapes.length) dit('plan', 'étape en double');
+for (const b of c.BRANCHES) { for (const k of ['cours', 'exos', 'ess']) if (b.cote === 'meca' && !b.pas.some(p => p.part === k)) dit('plan', b.id, 'sans', k); b.pas.forEach(p => { if (!['cours', 'exos', 'ess'].includes(p.part) || !(p.mn > 0)) dit('plan', p.id); }); }
+for (const p of etapes) if (p.r && !(p.ch && c.LIGNES[p.r])) dit('plan', p.id, 'ligne groupée incomplète');
+for (const t of c.JOURS.flatMap(d => d.l)) for (const i of t.p || []) if (!ids.has(i)) dit('planning', t.k, i);
+if (new Set(c.JOURS.flatMap(d => d.l).map(t => t.k)).size !== c.JOURS.flatMap(d => d.l).length) dit('planning', 'clé en double');
+c.LECONS.forEach((l, i) => { if (!/<div class="ret"><h3>[^<]*<\/h3><ul>[\s\S]*?<\/ul><\/div>/.test(l.h)) dit('cours', i + 1, 'sans essentiel'); if (!etapes.some(p => p.h === 'lecon-' + (i + 1))) dit('cours', i + 1, 'absent du plan'); });
+console.log(`${c.BRANCHES.length} thèmes, ${c.BRANCHES.reduce((a, b) => a + b.pas.length, 0)} étapes, ${c.LECONS.length} cours`);
 console.log(`${Object.values(c.BANK).reduce((a, b) => a + (b.q?.length || 0), 0)} questions fixes, ${Object.keys(c.SCENES).length} pièces 3D, ${nv} masses comparées au dessin`);
 console.log(err ? `${err} erreurs` : 'aucune erreur'); process.exit(err ? 1 : 0);

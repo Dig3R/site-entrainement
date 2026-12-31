@@ -14,7 +14,7 @@ const niveau = (n, mix) => {
   const memes = E && !!E.mix === !!mix && (mix || E.n === n) && E.i >= 0;
   if (memes) { try { X = exercice(E.n, E.g); E.t1 = Date.now(); if (E.i >= X.et.length) nouvelExo(mix ? auHasard() : n, mix); } catch (e) { nouvelExo(mix ? auHasard() : n, mix); } } else nouvelExo(mix ? auHasard() : n, mix);
   const v = NIVEAUX[E.n - 1], p = PAS['n' + E.n], o = S.niv[E.n]?.ok || 0;
-  page(fil(['accueil', 'Mon arbre'], ['b-niveaux', 'Poutres par niveaux']), mix ? 'Mélange' : `Niveau ${n} : ${v.t[0].toLowerCase() + v.t.slice(1)}`, mix ? 'Le niveau n\'est pas annoncé : à toi de reconnaître le problème.' : `${v.s}. Vise ${v.mn} minutes.`, `<div class="exo-l"><section class="enonce" id="enonce"></section><section class="calcul"><ol class="etapes" id="etapes"></ol><p class="sr" id="annonce" aria-live="polite"></p></section></div>`,
+  page(filDe(p), mix ? 'Mélange' : `Niveau ${n} : ${v.t[0].toLowerCase() + v.t.slice(1)}`, mix ? 'Le niveau n\'est pas annoncé : à toi de reconnaître le problème.' : `${v.s}. Vise ${v.mn} minutes.`, `<div class="exo-l"><section class="enonce" id="enonce"></section><section class="calcul"><ol class="etapes" id="etapes"></ol><p class="sr" id="annonce" aria-live="polite"></p></section></div>`,
     mix ? '' : `<p class="etat-n" id="etat-n">${trois(o)} ${o >= 3 ? 'Niveau validé' : o ? `${pl(o, 'réussite')} sur 3` : 'Trois réussites valident le niveau'}</p>`);
   enonce(); etapes(true);
 };
@@ -55,7 +55,7 @@ const finExo = () => {
   return `${valide ? `<div class="tampon" aria-hidden="true"><span>Bon pour exécution</span><small>Niveau ${E.n}, ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</small></div>` : ''}<h2>${valide ? `Niveau ${E.n} validé` : E.ok ? 'Réussi' : 'Terminé, avec de l\'aide'}</h2>
 <p>${duree(t)}${E.ok && b === t && (S.niv[E.n].nb > 1) ? ', ton meilleur temps' : ''}. ${E.sol ? `${pl(E.sol, 'réponse')} affichée${E.sol > 1 ? 's' : ''} : cet essai ne compte pas dans les trois réussites.` : E.err ? `${pl(E.err, 'essai')} raté${E.err > 1 ? 's' : ''}, mais tu as tout trouvé seul.` : 'Sans aucune erreur.'}</p>
 <p class="conclu"><b>Conclusion.</b> ${X.fin}</p>${E.mix ? `<p class="mut">C'était le niveau ${E.n} : ${NIVEAUX[E.n - 1].t.toLowerCase()}.</p>` : ''}
-<div class="row"><button class="btn ${o >= 3 && !E.mix ? 'g' : 'go'}" data-exo="autre">Autre exercice</button>${!E.mix && NIVEAUX[n - 1] ? `<a class="btn ${o >= 3 ? 'go' : 'g'}" href="#niveau-${n}">Niveau ${n} : ${NIVEAUX[n - 1].t.toLowerCase()}</a>` : ''}<a class="btn g" href="#accueil">Voir mon arbre</a></div>`;
+<div class="row"><button class="btn ${o >= 3 && !E.mix ? 'g' : 'go'}" data-exo="autre">Autre exercice</button>${!E.mix && NIVEAUX[n - 1] ? `<a class="btn ${o >= 3 ? 'go' : 'g'}" href="#niveau-${n}">Niveau ${n} : ${NIVEAUX[n - 1].t.toLowerCase()}</a>` : ''}<a class="btn g" href="#b-rdm">Retour au thème</a></div>`;
 };
 const verifier = () => {
   const e = X.et[E.i], r = $('rep'), x = calcule(r.value);

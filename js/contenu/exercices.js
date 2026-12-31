@@ -84,8 +84,8 @@ const q1=()=>{for(;;){const s=solide(),n=rnd(['gauche','gauche','dessus','dessus
  const dash=b.seg.some(x=>x[3]===2);
  return{k:'vues',img:1,q:`Quelle est ${NOM[n]} de cette pièce ?`,h:iso(s),o:o.map(x=>dess(x)),e:{gauche:"Place-toi à gauche de la pièce : l'avant se retrouve à ta droite, l'arrière à ta gauche.",droite:"Place-toi à droite de la pièce : l'avant se retrouve à ta gauche, l'arrière à ta droite.",dessus:"Vue de dessus : la face avant est en bas du dessin, l'arrière est en haut.",face:"Vue de face : regarde dans le sens de la flèche. Chaque changement de profondeur donne un trait."}[n]+(dash?" Les arêtes cachées par de la matière sont en traits interrompus.":" Ici, aucune arête n'est cachée.")}}};
 const trois=s=>['face','gauche','dessus'].map(n=>vue(s,n));
-const q2=()=>{for(;;){const s=solide(),v=trois(s),K=v.map(cle).join('/');if(v.reduce((a,b)=>a+b.seg.length,0)<44)continue;const o=[s],k=new Set([K]);let g=0;
- while(o.length<4&&g++<400){const t=solide.pres?solide.pres(s):null;if(!t)break;const c=trois(t).map(cle).join('/');if(!k.has(c)){k.add(c);o.push(t)}}
+const q2=()=>{for(;;){const s=solide(),v=trois(s),K=v.map(cle).join('/');if(v.reduce((a,b)=>a+b.seg.length,0)<44)continue;const o=[s],k=new Set([K]),d=new Set([iso(s,22,false)]);let g=0;
+ while(o.length<4&&g++<400){const t=solide.pres?solide.pres(s):null;if(!t)break;const c=trois(t).map(cle).join('/'),m=iso(t,22,false);if(!k.has(c)&&!d.has(m)){k.add(c);d.add(m);o.push(t)}}
  if(o.length<4)continue;
  return{k:'vues',img:1,q:'Quelle pièce correspond à ces trois vues ?',h:`<div class="tri"><div>${dess(v[0],24)}<small>Face</small></div><div>${dess(v[1],24)}<small>Gauche</small></div><div>${dess(v[2],24)}<small>Dessus</small></div></div>`,o:o.map(x=>iso(x,22,false)),e:"Commence par la vue qui a la forme la plus marquée et élimine les pièces qui ne collent pas. Puis vérifie un seul détail à la fois dans les autres vues : hauteur sur la face et la gauche, profondeur sur la gauche et le dessus."}}};
 // pièce voisine : on enlève ou on ajoute un petit bloc, en gardant les règles de visibilité

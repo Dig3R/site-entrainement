@@ -10,12 +10,14 @@ for (const [k, th] of Object.entries(B)) {
   th.textes?.forEach((x, i) => x[2].forEach((q, j) => add(q, `${k}-${i}-${j}`, { g: k + i, tx: i })));
   th.audios?.forEach((x, i) => x[1].forEach((q, j) => add(q, `${k}-${i}-${j}`, { g: k + i, au: x[0] })));
 }
+// étapes par identifiant. sup : 1 pour ce qui est hors programme et ne compte pas dans l'arbre
 const PAS = {}, BR = {};
-BRANCHES.forEach(b => { BR[b.id] = b; b.pas.forEach((p, i) => { p.b = b; p.i = i; PAS[p.id] = p; }); });
+BRANCHES.forEach(b => { BR[b.id] = b; [b.pas, b.plus || []].forEach((l, sup) => l.forEach((p, i) => { PAS[p.id] = Object.assign(p, { b, l, i, sup }); })); });
 const parPage = h => Object.values(PAS).find(p => p.h === h);
 const borne = x => Math.max(0, Math.min(1, x));
 const pc = x => Math.round(x * 100) + ' %';
 const pl = (n, s) => `${n} ${s}${n > 1 ? 's' : ''}`;
+const surN = v => `${pl(v.ok, 'étape')} sur ${v.n}`;
 
 // questions fixes d'une étape
 const idsDe = p => p.bq ? T[p.bq] : p.lot ? T[p.lot[0]].slice(p.lot[1], p.lot[2]) : p.pl !== undefined ? T.plan.filter(i => Q[i].pl === p.pl) : p.tx !== undefined ? T.lire.filter(i => Q[i].tx === p.tx) : p.au ? T.ecoute.filter(i => p.au.includes(+i.split('-')[1])) : [];
@@ -31,49 +33,32 @@ const avance = p => {
 const acquis = p => avance(p)[0] >= 1;
 const deBranche = b => { const l = b.pas.map(p => avance(p)[0]); return { p: l.reduce((a, x) => a + x, 0) / l.length, ok: l.filter(x => x >= 1).length, n: l.length }; };
 const meilleur = x => S.ex.filter(e => e.x === x).reduce((m, e) => Math.max(m, e.s), -1);
-const EXCOTE = { meca: ['diag', 'plans', 'meca', 'sprint'], en: ['en'] };
+const EXCOTE = { meca: ['cao', 'meca'], en: ['en'] };
 const deCote = c => { const l = [...BRANCHES.filter(b => !c || b.cote === c).flatMap(b => b.pas.map(p => avance(p)[0])), ...Object.keys(EXCOTE).filter(k => !c || k === c).flatMap(k => EXCOTE[k]).map(x => borne(meilleur(x) / 80))]; return { p: l.reduce((a, x) => a + x, 0) / l.length, ok: l.filter(x => x >= 1).length, n: l.length }; };
-const palier = p => PALIERS.findLastIndex(x => p >= x.p);
 
 // ---- planning
 const pad = n => String(n).padStart(2, '0');
 const jourDe = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const nbSeries = k => S.j.filter(e => e.k === 'serie' && e.id === k).length;
-const nbCours = () => LECONS.filter((_, i) => S.l[i]).length;
 // part faite d'une tâche : [fait, total], ou null si elle se coche à la main
-const tache = t => {
-  const l = [];
-  t.p?.forEach(i => l.push(acquis(PAS[i])));
-  if (t.ex) l.push(S.ex.some(e => e.x === t.ex));
-  if (t.se) for (const [k, n] of Object.entries(t.se)) for (let i = 0; i < n; i++) l.push(nbSeries(k) > i);
-  if (t.le) for (let i = 0; i < t.le; i++) l.push(nbCours() > i);
-  return l.length ? [l.filter(Boolean).length, l.length] : null;
-};
+const tache = t => { const l = [...(t.p || []).map(i => acquis(PAS[i])), ...(t.ex ? [S.ex.some(e => e.x === t.ex)] : [])]; return l.length ? [l.filter(Boolean).length, l.length] : null; };
 const faite = t => { const a = tache(t); return !!S.p[t.k] || (!!a && a[0] === a[1]); };
 // où mène une tâche : sa première étape pas encore acquise
-const cible = t => {
-  const p = t.p?.map(i => PAS[i]).find(x => !acquis(x));
-  if (p) return { p };
-  if (t.ex && !S.ex.some(e => e.x === t.ex)) return { x: t.ex };
-  if (t.se) { const k = Object.keys(t.se).find(q => nbSeries(q) < t.se[q]); if (k) return { s: k }; }
-  if (t.le) { const i = conseilles()[0]; return { h: i === undefined ? 'cours' : 'lecon-' + (i + 1) }; }
-  if (t.p) return { p: PAS[t.p[0]] };
-  if (t.ex) return { x: t.ex };
-  return t.h ? { h: t.h } : null;
-};
+const cible = t => t.p ? { p: PAS[t.p.find(i => !acquis(PAS[i])) || t.p[0]] } : t.ex ? { x: t.ex } : t.h ? { h: t.h } : null;
 // attributs d'un lien ou d'un bouton selon la cible
-const vers = c => !c ? '' : c.p ? (c.p.h ? `href="#${c.p.h}"` : `href="#" data-pas="${c.p.id}"`) : c.x ? `href="#" data-x="${c.x}"` : c.s ? `href="#" data-t="${c.s}"` : `href="#${c.h}"`;
+const vers = c => !c ? '' : c.p ? (c.p.h ? `href="#${c.p.h}"` : `href="#" data-pas="${c.p.id}"`) : c.x ? `href="#" data-x="${c.x}"` : `href="#${c.h}"`;
 const duJour = () => JOURS.find(d => d.d === jourDe()) || JOURS.find(d => d.d > jourDe());
-// ce qu'il y a de plus utile à faire maintenant
+const aFaire = l => l.filter(t => !faite(t) && cible(t));
+const retards = () => aFaire(JOURS.filter(d => d.d < jourDe()).flatMap(d => d.l));
+// ce qu'il y a de plus utile à faire maintenant : la liste du jour, puis les retards, puis les jours d'après
 const suite = () => {
-  const q = enPause(); if (q) return { c: { h: 'quiz' }, t: `Reprendre : ${q.titre}` };
-  // d'abord les bases des jours passés, puis le programme du jour ; à la veille des tests, le jour passe avant
-  const j = duJour(), manque = x => !faite(x) && cible(x), avant = JOURS.filter(d => d.d < jourDe()).flatMap(d => d.l).filter(x => x.base), veille = JOURS.indexOf(j) >= JOURS.length - 2;
-  const t = (j ? veille ? [...j.l, ...avant] : [...avant, ...j.l] : []).find(manque);
-  if (t) { const c = cible(t); return { c, t: c.p ? c.p.t : t.t }; }
-  const p = [...BR.niveaux.pas, ...Object.values(PAS)].find(x => !acquis(x));
-  return p ? { c: { p }, t: p.t, sup: 1 } : { c: { x: 'meca' }, t: 'Un examen blanc de plus', sup: 1 };
+  const q = enPause(); if (q) return { titre: 'À reprendre', c: { h: 'quiz' }, t: q.titre, s: 'Commencé, pas fini' };
+  const jours = f => JOURS.filter(d => f(d.d)).flatMap(d => d.l), auj = aFaire(jours(d => d === jourDe()))[0], tard = retards()[0], t = auj || tard || aFaire(jours(d => d > jourDe()))[0];
+  const c = t ? cible(t) : { p: Object.values(PAS).find(p => !acquis(p)) || PAS.n6 };
+  return { titre: auj ? 'À faire maintenant' : tard ? 'À rattraper' : 'Pour aller plus loin', c, t: c.p ? c.p.t : t.t, s: c.p ? `${c.p.b.c}, ${milieu(c.p.ty)}, ${c.p.mn} min` : c.x ? EX[c.x].txt : 'À relire avant le test' };
 };
+
+// l'étape orange dans une liste : celle de l'accueil si elle y est, sinon la première pas encore acquise
+const orange = l => { const p = suite().c.p; return l.includes(p) ? p : l.find(x => !acquis(x)); };
 
 // ---- dessin : des branches en espalier, comme des consoles encastrées dans le tronc
 const FEUILLE = 'M0 0C6.6-5 8.6-15 0-26C-8.6-15-6.6-5 0 0z', DEMI = 'M0 0C6.6-5 8.6-15 0-26z';
@@ -90,7 +75,7 @@ const rameau = (b, w, s, haut, grand) => {
   return `<svg class="ram" viewBox="0 0 ${w} ${h.toFixed(0)}" width="${w}" height="${h.toFixed(0)}" aria-hidden="true"><path class="bois" d="${bois}"/><clipPath id="cp-${b.id}${haut ? 'h' : ''}"><rect width="${(w * av).toFixed(1)}" height="${h}"/></clipPath><path class="seve" clip-path="url(#cp-${b.id}${haut ? 'h' : ''})" d="${bois}"/>${b.pas.map((p, i) => { const up = i % 2 === 0, [x, y] = c(tx(xs[i]), up ? -3 : 3); return feuille(x, y, up ? 24 : 156, k, etatFeuille(p, s)); }).join('')}</svg>`;
 };
 const fruit = (x, y, x0, y0, k) => { const m = meilleur(k), ok = m >= 80, g = x < x0 ? -1 : 1; return `<path class="tige" d="M${x0} ${y0}C${x0 + g * 14} ${y0 - 13} ${x - g * 3} ${y - 40} ${x} ${y - 14}"/><path class="fl" d="M${x} ${y - 14}q${g * 5}-9 ${g * 15}-8q${g * -4} 9 ${g * -15} 8z"/><g class="fruit ${ok ? 'ok' : m >= 0 ? 'mi' : ''}"><circle cx="${x}" cy="${y}" r="15"/>${m >= 0 ? `<text x="${x}" y="${y + 5}">${m}</text>` : ''}</g>`; };
-const cime = c => { const l = EXCOTE[c], w = 240, m = w / 2, pos = l.length > 1 ? [[-40, 60, 46], [40, 60, 46], [-92, 46, 30], [92, 46, 30]] : [[30, 54, 40]]; return `<svg class="cimes" viewBox="0 0 ${w} 80" width="${w}" height="80" aria-hidden="true"><path class="bois" d="M${m - 3.6} 80Q${m - 3} 44 ${m} 12Q${m + 3} 44 ${m + 3.6} 80z"/>${l.map((k, i) => fruit(m + pos[i][0], pos[i][1], m, pos[i][2], k)).join('')}</svg>`; };
+const cime = c => { const l = EXCOTE[c], w = 240, m = w / 2, pos = l.length > 1 ? [[-46, 56, 42], [46, 56, 42]] : [[30, 54, 40]]; return `<svg class="cimes" viewBox="0 0 ${w} 80" width="${w}" height="80" aria-hidden="true"><path class="bois" d="M${m - 3.6} 80Q${m - 3} 44 ${m} 12Q${m + 3} 44 ${m + 3.6} 80z"/>${l.map((k, i) => fruit(m + pos[i][0], pos[i][1], m, pos[i][2], k)).join('')}</svg>`; };
 const SOL = `<svg class="sol" viewBox="0 0 200 26" width="200" height="26" aria-hidden="true"><path d="M4 3H196"/>${Array.from({ length: 16 }, (_, i) => `<path d="M${16 + i * 12} 4l-11 15"/>`).join('')}</svg>`;
 // un côté de l'arbre : cime (examens), étages de deux branches, tronc encastré dans le sol
 const espalier = (c, w, s, grand) => {
@@ -102,5 +87,3 @@ ${SOL}<p class="titre"><b>${n}</b> ${pc(a.p)}</p></div>`;
 };
 // petite feuille seule, pour les listes
 const puce = (p, s) => `<svg class="puce" viewBox="-12 -29 24 32" width="26" height="34" aria-hidden="true"><g class="f ${etatFeuille(p, s).replace(' neuf', '')}"><path d="${FEUILLE}"/>${avance(p)[0] > 0 && !acquis(p) ? `<path class="d" d="${DEMI}"/>` : ''}<path class="n" d="M0-3V-19"/></g></svg>`;
-// plaquettes de rugosité : le palier de finition atteint
-const plaquettes = i => `<div class="plq" role="img" aria-label="Finition atteinte : ${PALIERS[i].n}, Ra ${PALIERS[i].ra}">${PALIERS.map((x, j) => `<span class="${j <= i ? 'on' : ''}${j === i ? ' ici' : ''}" style="--pas:${[9, 7, 5, 3.6, 2.6, 0][j]}px"><i></i></span>`).join('')}</div>`;

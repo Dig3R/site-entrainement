@@ -25,27 +25,29 @@ const pick = (k, n, pri = true, dans) => {
 
 // ---- lancer
 const start = r => {
-  Object.assign(r, { de: location.hash === '#quiz' ? '#accueil' : location.hash || '#accueil', b: 0, i: 0, rep: {}, ord: {}, t0: Date.now(), av: Object.fromEntries(BRANCHES.map(b => [b.id, deBranche(b).p])) });
+  Object.assign(r, { de: r.de || (location.hash === '#quiz' ? '#accueil' : location.hash || '#accueil'), b: 0, i: 0, rep: {}, ord: {}, t0: Date.now(), av: Object.fromEntries(BRANCHES.map(b => [b.id, deBranche(b).p])) });
   r.blocs.forEach(b => b.ids.forEach(i => r.ord[i] = mix([0, 1, 2, 3])));
   r.go = r.mode === 't'; R = r; S.t.wx = '';
   if (location.hash === '#quiz') route(); else location.hash = 'quiz';
 };
-const serie = (k, n = 10) => { const r = { mode: 't', cle: k, titre: nom(k) }; r.blocs = [{ nom: nom(k), ids: GEN[k] ? tmp(r, GEN[k](n)) : pick(k, n) }]; start(r); };
+const serie = (k, n = 10, de = '') => { const r = { mode: 't', de, cle: k, titre: nom(k) }; r.blocs = [{ nom: nom(k), ids: GEN[k] ? tmp(r, GEN[k](n)) : pick(k, n) }]; start(r); };
+// d'une étape, on revient à son thème quand on arrive d'une page de cours
 const lancer = p => {
-  if (p.gen) return serie(p.gen); if (p.bq) return serie(p.bq);
+  const de = parPage(location.hash.slice(1)) ? '#b-' + p.b.id : '';
+  if (p.gen || p.bq) return serie(p.gen || p.bq, 10, de);
   const ids = idsDe(p);
-  start({ mode: 't', cle: p.pl !== undefined ? 'plan' : p.lot?.[0] || (p.au ? 'ecoute' : 'lire'), pas: p.id, titre: p.t, blocs: [{ nom: p.t, ids: p.lot ? mix(ids) : ids }] });
+  start({ mode: 't', de, cle: p.pl !== undefined ? 'plan' : p.lot?.[0] || (p.au ? 'ecoute' : 'lire'), pas: p.id, titre: p.t, blocs: [{ nom: p.t, ids: p.lot ? mix(ids) : ids }] });
 };
 const erreurs = () => Object.keys(S.a).filter(i => S.a[i] === 0 && Q[i]);
 const revoir = () => start({ mode: 't', cle: 'erreurs', titre: 'Mes erreurs', blocs: [{ nom: 'Mes erreurs', ids: erreurs().sort().slice(0, 20) }] });
 
 const EX = {
-  diag: { nom: 'Diagnostic', txt: '37 questions sur tous les thèmes, 29 min. À faire en premier : il choisit tes cours.', f: () => [{ nom: 'Mécanique, tous thèmes', min: 19, ids: ['rdm', 'dessin', 'cao', 'mat', 'elem', 'fab', 'calc'].flatMap(k => pick(k, 3, false)).concat(pick('sym', 2, false)) }, { nom: 'Anglais, grammaire et vocabulaire', min: 10, ids: [...pick('gram', 10, false), ...pick('voc', 4, false)] }] },
-  plans: { nom: 'Lecture de plans', txt: 'Deux plans complets, puis des symboles et des vues : 35 questions, 35 min.', f: r => { const p = mix([0, 1, 2, 3, 4]); return [...p.slice(0, 2).map(i => ({ nom: 'Plan : ' + B.plan.plans[i][0], min: 12, ids: T.plan.filter(x => Q[x].pl === i) })), { nom: 'Symboles et vues', min: 11, ids: [...pick('sym', 8, false), ...tmp(r, VUES(7))] }]; } },
-  meca: { nom: 'Conception mécanique', txt: '60 questions, six activités de 10 min. Le plus proche du vrai test.', f: r => { const p = Math.random() * 5 | 0; return [{ nom: 'Résistance des matériaux et calculs', min: 10, ids: [...pick('rdm', 3, false), ...pick('meth', 2, false), ...tmp(r, [...CALCS(2), ...POUTRES(2), ...DIAG(1)])] }, { nom: 'Lecture de plan : ' + B.plan.plans[p][0], min: 10, ids: T.plan.filter(x => Q[x].pl === p) }, { nom: 'Dessin et matériaux', min: 10, ids: [...pick('dessin', 3, false), ...pick('sym', 2, false), ...pick('mat', 5, false)] }, { nom: 'CAO', min: 10, ids: [...pick('cao', 6, false), ...tmp(r, [...FONC(3), ...MASSE(1)])] }, { nom: B.elem.nom, min: 10, ids: pick('elem', 10, false) }, { nom: 'Fabrication, éléments finis et logique', min: 10, ids: [...pick('fab', 5, false), ...pick('calc', 5, false)] }]; } },
-  sprint: { nom: 'Sprint poutres', txt: '12 calculs et diagrammes en 6 min. Vise 30 secondes par question.', f: r => [{ nom: 'Sprint poutres', min: 6, ids: mix(tmp(r, [...POUTRES(7), ...MENTAL(2), ...DIAG(3)])) }] },
-  en: { nom: 'Anglais', txt: '40 questions et un court mail à rédiger, 35 min.', f: () => [{ nom: 'Grammaire et vocabulaire', min: 8, ids: [...pick('gram', 14, false), ...pick('voc', 6, false)] }, { nom: 'Lecture', min: 12, ids: pick('lire', 10, false) }, { nom: 'Écoute', min: 8, ids: pick('ecoute', 10, false) }, { nom: 'Rédaction', min: 7, w: 1, ids: [] }] }
+  cao: { nom: 'CAO, plans et cotation', txt: '32 questions, 30 min', f: r => { const p = Math.random() * 5 | 0; return [{ nom: 'CAO', min: 10, ids: mix([...pick('cao', 7, false), ...tmp(r, [...FONC(3), ...MASSE(2)])]) }, { nom: 'Lecture de plan : ' + B.plan.plans[p][0], min: 12, ids: T.plan.filter(x => Q[x].pl === p) }, { nom: 'Cotation, symboles et vues', min: 8, ids: [...pick('dessin', 5, false), ...pick('sym', 3, false), ...tmp(r, VUES(2))] }]; } },
+  meca: { nom: 'Conception mécanique', txt: '60 questions, 60 min', f: r => { const p = Math.random() * 5 | 0; return [{ nom: 'CAO', min: 10, ids: [...pick('cao', 6, false), ...tmp(r, [...FONC(3), ...MASSE(1)])] }, { nom: 'Lecture de plan : ' + B.plan.plans[p][0], min: 10, ids: T.plan.filter(x => Q[x].pl === p) }, { nom: 'Cotation et matériaux', min: 10, ids: [...pick('dessin', 3, false), ...pick('sym', 2, false), ...pick('mat', 5, false)] }, { nom: 'Résistance des matériaux et calculs', min: 10, ids: [...pick('rdm', 3, false), ...pick('meth', 2, false), ...tmp(r, [...CALCS(2), ...POUTRES(2), ...DIAG(1)])] }, { nom: B.elem.nom, min: 10, ids: pick('elem', 10, false) }, { nom: 'Fabrication, éléments finis et logique', min: 10, ids: [...pick('fab', 5, false), ...pick('calc', 5, false)] }]; } },
+  en: { nom: 'Anglais', txt: '40 questions et un mail, 35 min', f: () => [{ nom: 'Grammaire et vocabulaire', min: 8, ids: [...pick('gram', 14, false), ...pick('voc', 6, false)] }, { nom: 'Lecture', min: 12, ids: pick('lire', 10, false) }, { nom: 'Écoute', min: 8, ids: pick('ecoute', 10, false) }, { nom: 'Rédaction', min: 7, w: 1, ids: [] }] }
 };
+// les examens retirés du site gardent leur nom dans les résultats
+const nomEx = x => EX[x]?.nom || { diag: 'Diagnostic', plans: 'Lecture de plans', sprint: 'Sprint poutres' }[x] || '';
 const examen = k => { const r = { mode: 'x', x: k, titre: EX[k].nom }; r.blocs = EX[k].f(r); start(r); };
 
 // ---- affichage d'une question
@@ -95,7 +97,7 @@ const bilan = () => {
   all.forEach(i => { const k = get(i).k; (by[k] ??= [0, 0])[1]++; if (R.rep[i] === 0) by[k][0]++; });
   const bad = all.filter(i => R.rep[i] !== 0), tri = Object.entries(by).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]), ss = suite();
   const m = R.s >= 80 ? 'Tu es au niveau visé. Garde le rythme et revois tes erreurs.' : R.s >= 60 ? 'Bonne base. Travaille les thèmes les plus bas, puis recommence.' : 'Lis les cours des thèmes les plus bas avant de refaire une série.';
-  const cours = [...new Set(tri.filter(([k, v]) => LK[k] && v[0] / v[1] < .8).slice(0, 3).flatMap(([k]) => LK[k].slice(0, 1)))]; let lg;
+  const cours = [...new Set(tri.filter(([k, v]) => LK[k] && v[0] / v[1] < .8).slice(0, 3).map(([k]) => coursDe(k)))].filter(Boolean); let lg;
   rendre(`<div id="quiz" class="w"><div class="haut-q">${quitter}<span class="mut">${R.titre}</span></div>
 <div class="res-q"><div class="big">${R.s} %</div><div><p><b>${pl(all.length - bad.length, 'bonne réponse').replace('bonne réponses', 'bonnes réponses')} sur ${all.length}.</b> ${m}</p><div class="row"><a class="btn go" ${vers(ss.c)}>Continuer : ${ss.t}</a>${R.cle && R.cle !== 'erreurs' && (GEN[R.cle] || !R.pas) ? `<button class="btn g" data-t="${R.cle}">Refaire une série</button>` : ''}<a class="btn g" href="#accueil">Voir mon arbre</a></div></div></div>
 ${pousse(R.av)}

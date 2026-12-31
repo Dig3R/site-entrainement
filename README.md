@@ -34,6 +34,7 @@ Les examens blancs sont les fruits en haut de l'arbre. Le chiffre est le meilleu
 | `js/contenu/plans.js` | les cinq plans techniques |
 | `js/contenu/cao.js`, `solides.js` | la CAO : cours, questions, pièces 3D, calculs de masse, et le dessin des pièces |
 | `js/contenu/lecons.js`, `cours.js`, `methodes.js`, `poutres.js` | les cours, les fiches, les méthodes, le solveur de poutres |
+| `js/temps.js` | le temps de travail, par jour et par branche |
 | `js/*.js` | le fonctionnement du site |
 | `css/site.css` | l'apparence |
 | `sw.js`, `manifest.json`, `icones/` | l'installation sur le téléphone et l'ouverture sans réseau |

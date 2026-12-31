@@ -105,7 +105,7 @@ window.PALIERS = [
 
 // Ce qui change à chaque mise à jour, le plus récent en premier.
 window.NOUVEAUTES = [
-  ['31 décembre 2026', ['Nouvelle branche CAO : deux cours, 36 questions, et les noms SolidWorks et CATIA côte à côte', 'Pièces 3D à reconnaître : quelle fonction a créé cette forme ?', 'Calculs de masse, de volume et de tôle dépliée', 'De la CAO dans le diagnostic et dans l\'examen de conception mécanique', '« À faire maintenant » reprend d\'abord les bases pas encore faites']],
+  ['31 décembre 2026', ['Temps de travail : aujourd\'hui et en tout sur l\'accueil, par jour et par branche dans le bilan', 'Nouvelle branche CAO : deux cours, 36 questions, et les noms SolidWorks et CATIA côte à côte', 'Pièces 3D à reconnaître : quelle fonction a créé cette forme ?', 'Calculs de masse, de volume et de tôle dépliée', 'De la CAO dans le diagnostic et dans l\'examen de conception mécanique', '« À faire maintenant » reprend d\'abord les bases pas encore faites']],
   ['30 décembre 2026', ['Onze niveaux d\'exercices de poutres, corrigés étape par étape', 'L\'arbre : tout le site rangé par branches, avec ce qui est acquis', 'Planning qui se coche tout seul, journal de tes exercices', 'Icône sur l\'écran d\'accueil du téléphone, et ouverture sans réseau']],
   ['29 décembre 2026', ['Vingt méthodes de poutres, torseurs, carte de la mécanique, formulaire', 'Dix-huit cours, cinq plans à lire, examens blancs, anglais']]
 ];

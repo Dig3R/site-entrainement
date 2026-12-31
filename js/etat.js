@@ -6,8 +6,8 @@ const CLE = 'prepa-maki-v1';
 // t : textes écrits          c : exercices au hasard [justes, faits]      g : leurs dix derniers résultats ('1101')
 // l : pages lues             k : calculette       niv : niveaux de poutres { 3: { ok, nb, tps } }
 // vu : feuilles déjà vues vertes sur l'arbre      j : journal             m : heure de la dernière modification
-// z : heure de la dernière remise à zéro ; un état d'avant cette heure est ignoré
-const vide = () => ({ a: {}, ex: [], p: {}, t: {}, c: {}, g: {}, l: {}, k: {}, niv: {}, vu: {}, j: [], m: 0, z: 0 });
+// h : temps de travail (voir temps.js)   z : heure de la dernière remise à zéro ; un état d'avant cette heure est ignoré
+const vide = () => ({ a: {}, ex: [], p: {}, t: {}, c: {}, g: {}, l: {}, k: {}, niv: {}, vu: {}, j: [], h: {}, m: 0, z: 0 });
 const copie = o => JSON.parse(JSON.stringify(o));
 let S = vide();
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(CLE) || '{}')); } catch (e) {}
@@ -16,9 +16,9 @@ const save = () => { S.m = Date.now(); ranger(); Sync.demander(); };
 // ajoute une ligne au journal : k = lu, serie, niveau, exo, examen, oral
 const noter = (k, x) => { S.j.push({ t: Date.now(), k, ...x }); if (S.j.length > 500) S.j.splice(0, S.j.length - 500); save(); };
 
-// écriture stable d'un état, sans l'heure, pour comparer deux appareils
+// écriture stable d'un état, sans l'heure ni le temps de travail, pour comparer deux appareils
 const stable = o => Array.isArray(o) ? '[' + o.map(stable) + ']' : o && typeof o === 'object' ? '{' + Object.keys(o).sort().map(k => k + ':' + stable(o[k])) + '}' : JSON.stringify(o) ?? 'null';
-const memes = (x, y) => stable({ ...x, m: 0 }) === stable({ ...y, m: 0 });
+const memes = (x, y) => stable({ ...x, m: 0, h: 0 }) === stable({ ...y, m: 0, h: 0 });
 // réunit deux états sans rien perdre ; en cas de désaccord, le plus récent l'emporte
 const reunir = (x, y) => {
   x = Object.assign(vide(), copie(x)); y = Object.assign(vide(), copie(y));
@@ -31,6 +31,8 @@ const reunir = (x, y) => {
   const uniques = (l, f) => [...new Map(l.map(e => [f(e), e])).values()];
   r.ex = uniques([...v.ex, ...n.ex], e => e.d + e.x + e.s).sort((a, b) => (a.q || 0) - (b.q || 0));
   r.j = uniques([...v.j, ...n.j], e => e.t + e.k).sort((a, b) => a.t - b.t).slice(-500);
+  // le temps : chaque appareil a son compteur, on garde le plus grand de chacun, et ils s'additionnent à l'affichage
+  for (const o of [v, n]) for (const [d, ap] of Object.entries(o.h)) for (const [a, th] of Object.entries(ap)) for (const [k, s] of Object.entries(th)) { const c = ((r.h[d] ??= {})[a] ??= {}); c[k] = Math.max(c[k] || 0, s); }
   r.m = n.m;
   return r;
 };
@@ -61,7 +63,7 @@ const Sync = {
         if (s.metadata.fromCache || s.metadata.hasPendingWrites) return;
         const loin = s.exists ? Object.assign(vide(), copie(s.data())) : null;
         let change = false;
-        if (loin && !memes(loin, S)) { const u = reunir(S, loin); change = !memes(u, S); S = u; if (change) ranger(); }
+        if (loin) { const u = reunir(S, loin); change = !memes(u, S); S = u; ranger(); }
         this.pret = true;
         if (!loin || !memes(loin, S)) { S.m = Date.now(); this.demander(); } else { this.etat = 'ok'; this.dire(); }
         if (change) rafraichir();

@@ -15,7 +15,7 @@ const themeIci = () => {
   if (h.startsWith('b-') && BR[h.slice(2)]) return h.slice(2);
   return parPage(h)?.b.id || (/^(m-|poutre-|melange)/.test(h) ? 'rdm' : 'divers');
 };
-const patience = () => { const h = location.hash.slice(1); return /^(quiz|niveau-|melange|mail|oral-)/.test(h) ? 480 : /^(lecon-|poutre-|cours-|m-|pieges|jour-j|essentiel)/.test(h) ? 180 : 60; };
+const patience = () => { const h = location.hash.slice(1); return /^(quiz|niveau-|melange|mail|oral-|etude-)/.test(h) ? 480 : /^(lecon-|poutre-|cours-|m-|pieges|jour-j|essentiel)/.test(h) ? 180 : 60; };
 
 // ---- le compteur
 const Temps = {

@@ -1,0 +1,25 @@
+// Études de cas : un problème ouvert, comme en bureau d'études ou en entretien. {t titre, q énoncé, a points attendus, r réponse type}
+{
+const U = (...l) => '<ul>' + l.map(x => `<li>${x}</li>`).join('') + '</ul>';
+window.ETUDES = [
+  { t: 'Fixer un moteur au mur', q: '<p>Un motoréducteur de 12 kg doit être fixé contre un mur en béton. Son centre de gravité est à 150 mm du mur. Il démarre et s\'arrête souvent. On en produit 200 par an.</p><p><b>Propose un support et justifie tes choix.</b></p>',
+    a: ['Tu poses deux ou trois questions sur le besoin', 'Tu choisis un procédé adapté à 200 pièces', 'Tu fais un calcul rapide qui montre que ça tient', 'Tu dis quelles cotes comptent'],
+    r: `<h3>Mes questions</h3><p>Quelle place autour ? Faut-il démonter le moteur sans démonter le support ? À quelle vitesse tourne-t-il ? Quel budget ?</p>
+<h3>Ma solution</h3><p>Une équerre en tôle S235 de 5 mm, pliée, avec deux joues sur les côtés pour la raidir. Pour 200 pièces par an, la découpe laser et le pliage évitent de payer un moule.</p>
+<h3>Est-ce que ça tient ?</h3>${U('Poids : 12 × 9,81 = 118 N. Je compte trois fois plus pour les démarrages : 353 N.', 'Moment au mur : 353 × 150 = 53 000 N·mm.', 'Sans compter les joues, sur 120 mm de large : W = 120 × 5²/6 = 500 mm³, donc σ = 106 MPa.', 's = 235/106 = 2,2. Avec les joues, la marge est bien plus grande.', 'Quatre vis, 100 mm entre les deux rangées : les deux vis du haut se partagent 53 000/100 = 530 N. Des M8 suffisent largement, c\'est la cheville qui décide.')}
+<h3>En CAO et sur le plan</h3><p>Une pièce de tôlerie pilotée par quatre cotes : largeur, hauteur, profondeur, épaisseur. Deux choses comptent : la position des trous du moteur, et la perpendicularité entre la face du mur et celle du moteur.</p>
+<h3>Avant d'envoyer</h3><p>Interférences, passage de la clé autour des vis, et une fréquence propre loin de la vitesse du moteur.</p>` },
+  { t: 'Alléger une pièce', q: '<p>Un bras est une plaque d\'acier de 300 × 60 × 15 mm, encastrée à un bout. Il reçoit 800 N à l\'autre bout, dans le sens des 60 mm. Le client veut 40 % de masse en moins, sans augmenter la flèche.</p><p><b>Que proposes-tu ?</b></p>',
+    a: ['Tu trouves ce qui limite la pièce : la contrainte ou la flèche', 'Tu gardes la raideur E·I', 'Tu compares au moins deux solutions avec leur masse', 'Tu cites un inconvénient'],
+    r: `<h3>Ce qui limite la pièce</h3>${U('Contrainte : M = 800 × 300 = 240 000 N·mm, W = 15 × 60²/6 = 9 000 mm³, donc σ = 27 MPa. C\'est très peu.', 'Flèche : I = 15 × 60³/12 = 270 000 mm⁴, donc f = 800 × 300³/(3 × 210 000 × 270 000) = 0,13 mm.')}<p>C'est donc la flèche qui compte. Il faut garder E·I, pas la section.</p>
+<h3>Deux solutions</h3>${U('<b>Acier, plus haut et plus mince :</b> 77,5 × 7 mm donne le même I. La masse passe de 2,1 à 1,3 kg, soit 40 % de moins.', '<b>Aluminium :</b> E est trois fois plus petit, il faut donc un I trois fois plus grand. À 15 mm d\'épaisseur, la hauteur devient 86,5 mm. La masse tombe à 1,05 kg, soit 50 % de moins.')}
+<h3>Mon choix</h3><p>L'acier si la place est limitée en épaisseur et si le prix compte. L'aluminium si la masse passe avant tout. Dans les deux cas, la pièce devient plus haute : je vérifie d'abord la place disponible. Une plaque trop mince peut aussi se dérober sur le côté.</p>
+<h3>Aller plus loin</h3><p>Enlever de la matière au milieu de la hauteur, là où elle travaille peu, et garder les bords.</p>` },
+  { t: 'Un jeu trop grand', q: '<p>Un galet tourne entre deux flasques. Le jeu doit rester entre 0,1 et 0,5 mm. Au montage, on mesure jusqu\'à 0,8 mm, alors que chaque pièce est conforme à son plan.</p><p>Les plans donnent : écart entre flasques 60 ± 0,1 ; galet 31,6 ± 0,1 ; deux roulements de 14 mm (0 / −0,12).</p><p><b>Que fais-tu ?</b></p>',
+    a: ['Tu écris la chaîne de cotes', 'Tu trouves pourquoi des pièces bonnes donnent un mauvais jeu', 'Tu proposes une solution pour tout de suite et une pour la suite', 'Tu termines par un plan d\'action'],
+    r: `<h3>La cause</h3>${U('J = 60 − 31,6 − 2 × 14 = 0,4 mm avec les cotes nominales.', 'J maxi = 60,1 − 31,5 − 2 × 13,88 = 0,84 mm.', 'J mini = 59,9 − 31,7 − 2 × 14 = 0,2 mm.')}<p>Les plans permettent donc 0,84 mm. L'atelier a bien travaillé : ce sont les cotes qu'il faut corriger.</p>
+<h3>Ce qu'il est possible de serrer</h3><p>On veut 0,4 mm de variation au total. Les deux roulements en prennent déjà 0,24. Il reste 0,16 pour les deux autres cotes, soit ± 0,04 chacune. Avec un galet de 31,82 ± 0,04 et un écart de 60 ± 0,04, le jeu va de 0,10 à 0,50 mm. Ça marche, mais c'est cher.</p>
+<h3>Mes solutions</h3>${U('<b>Tout de suite :</b> des rondelles de réglage pour rattraper les pièces déjà faites.', '<b>Pour la suite :</b> une rondelle élastique qui rattrape le jeu. Les tolérances peuvent alors rester larges.')}
+<h3>Mon plan d'action</h3><ol><li>Mesurer dix ensembles pour confirmer la cause.</li><li>Régler les pièces déjà faites avec des rondelles.</li><li>Modifier le plan et passer à l'indice suivant.</li><li>Contrôler le jeu sur la première série modifiée.</li></ol>` }
+];
+}

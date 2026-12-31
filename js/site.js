@@ -50,7 +50,7 @@ const ligneJ = e => {
   const p = PAS[e.pas || e.id];
   if (e.k === 'lu') return [p?.t || 'Page', 'lu', 1];
   if (e.k === 'oral') return [p?.t || 'Oral', 'fait', 1];
-  if (e.k === 'serie') return [e.pas ? p?.t : e.id === 'erreurs' ? 'Mes erreurs' : nom(e.id), `${e.ok} sur ${e.n}`, e.ok / e.n >= .8];
+  if (e.k === 'serie') return [e.pas ? p?.t : e.id === 'erreurs' ? 'Mes erreurs' : nom(e.id), `${nb1(e.ok)} sur ${e.n}`, e.ok / e.n >= .8];
   if (e.k === 'exo') return [`Poutres, niveau ${e.id}`, e.ok ? `réussi en ${duree(e.s)}` : 'terminé avec de l\'aide', e.ok];
   if (e.k === 'niveau') return [`Poutres, niveau ${e.id}`, 'validé', 1];
   if (e.k === 'examen') return [`Examen blanc : ${nomEx(e.id)}`, `${Math.round(e.ok / e.n * 100)} %`, e.ok / e.n >= .8];
@@ -90,7 +90,7 @@ const REDIRIGE = { exercices: 'accueil', entrainement: 'accueil', methodes: 'cou
 const ONGLET = h => /^(cours|essentiel|lecon|poutre|m-|pieges)/.test(h) ? 'cours' : /^(examens|jour-j)/.test(h) ? 'examens' : h === 'bilan' ? 'bilan' : 'accueil';
 let premier = true, avantH = '';
 const route = () => {
-  const h = location.hash.slice(1) || 'accueil', r = /^(niveau|poutre|lecon|oral)-(\d+)$/.exec(h), n = r && +r[2];
+  const h = location.hash.slice(1) || 'accueil', r = /^(niveau|poutre|lecon|oral|etude)-(\d+)$/.exec(h), n = r && +r[2];
   clearInterval(tick); clearInterval(ot);
   if (REDIRIGE[h]) return location.replace('#' + REDIRIGE[h]);
   if (h === 'quiz') {
@@ -103,6 +103,7 @@ const route = () => {
     else if (r?.[1] === 'poutre' && METH[n - 1]) methode(n - 1);
     else if (r?.[1] === 'lecon' && LECONS[n - 1]) lecon(n - 1);
     else if (r?.[1] === 'oral' && O[n - 1]) oralPage(n - 1);
+    else if (r?.[1] === 'etude' && ETUDES[n - 1]) etudePage(n - 1);
     else if (h.startsWith('cours-') && COURS.some(c => c[0] === h.slice(6))) fiche(h.slice(6));
     else (PAGES[h] || accueil)();
     if (!premier) { scrollTo(0, 0); $('vue').focus({ preventScroll: true }); }
@@ -112,7 +113,7 @@ const route = () => {
   premier = false; avantH = h;
 };
 // après une synchronisation : on redessine, sauf au milieu d'un exercice
-const rafraichir = () => { const h = location.hash.slice(1); if (h === 'quiz' || /^(niveau-|melange|mail|oral-)/.test(h)) return; const y = scrollY; premier = true; route(); scrollTo(0, y); };
+const rafraichir = () => { const h = location.hash.slice(1); if (h === 'quiz' || /^(niveau-|melange|mail|oral-|etude-)/.test(h)) return; const y = scrollY; premier = true; route(); scrollTo(0, y); };
 
 document.addEventListener('click', e => {
   const t = e.target.closest('button,a'); if (!t) return;

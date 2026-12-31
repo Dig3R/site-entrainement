@@ -22,7 +22,7 @@ with sync_playwright() as p:
     pages = None
     for l in (360, 390, 720, 1366):
         g = ouvrir(l, sombre=l == 720)
-        pages = g.evaluate("[...Object.keys(PAGES), ...BRANCHES.map(b => 'b-' + b.id), ...NIVEAUX.map((_, i) => 'niveau-' + (i + 1)), ...METH.map((_, i) => 'poutre-' + (i + 1)), ...LECONS.map((_, i) => 'lecon-' + (i + 1)), ...COURS.map(c => 'cours-' + c[0]), ...O.map((_, i) => 'oral-' + (i + 1))]")
+        pages = g.evaluate("[...Object.keys(PAGES), ...BRANCHES.map(b => 'b-' + b.id), ...NIVEAUX.map((_, i) => 'niveau-' + (i + 1)), ...METH.map((_, i) => 'poutre-' + (i + 1)), ...LECONS.map((_, i) => 'lecon-' + (i + 1)), ...COURS.map(c => 'cours-' + c[0]), ...O.map((_, i) => 'oral-' + (i + 1)), ...ETUDES.map((_, i) => 'etude-' + (i + 1))]")
         for h in pages:
             g.evaluate('h => { location.hash = h }', h); g.wait_for_timeout(45); controle(g, f'{l}px #{h}')
         # tous les liens internes mènent quelque part
@@ -38,7 +38,10 @@ with sync_playwright() as p:
                 g.click('#quiz [data-c=go]')
                 if g.query_selector('#wx'): g.fill('#wx', 'Dear Mr Ellis, please stop.'); g.click('#quiz [data-c=end]')
             if not g.query_selector('#quiz .o:not([disabled])') or g.query_selector('.big'): break
+            multi = g.query_selector('#quiz .o.mul')
             g.click('#quiz [data-r="%d"]' % (0 if n % pas else 1)); n += 1
+            if multi: g.click('#quiz [data-r="%d"]' % (2 if n % 2 else 4))
+            if g.query_selector('#quiz [data-c=val]'): g.click('#quiz [data-c=val]')
             if n % 9 == 0: controle(g, f'{nom} question {n}')
             x = g.query_selector('#quiz [data-c=next]')
             x.click() if x else g.click('#quiz [data-c=end]')

@@ -4,7 +4,7 @@ const fs = require('fs'), vm = require('vm'), path = require('path');
 const js = f => fs.readFileSync(path.join(__dirname, '../js/contenu', f), 'utf8');
 const c = vm.createContext({ console, document: { getElementById: () => null } });
 vm.runInContext('window=globalThis', c);
-for (const f of ['questions.js', 'traits.js', 'plans.js', 'exercices.js', 'cours.js', 'lecons.js', 'poutres.js', 'methodes.js', 'niveaux.js', 'solides.js', 'cao.js', 'textes.js', 'arbre.js']) vm.runInContext(js(f), c, { filename: f });
+for (const f of ['questions.js', 'traits.js', 'plans.js', 'exercices.js', 'cours.js', 'lecons.js', 'poutres.js', 'methodes.js', 'niveaux.js', 'solides.js', 'cao.js', 'sens.js', 'multi.js', 'etudes.js', 'textes.js', 'arbre.js']) vm.runInContext(js(f), c, { filename: f });
 const { NIVEAUX, exercice, juge, calcule, nombre, PO } = c, N = +process.argv[2] || 300;
 let err = 0; const dit = (...a) => { if (err++ < 25) console.log('ERREUR', ...a); };
 const lire = s => calcule(s.replace(/<[^>]*>/g, ''));
@@ -45,8 +45,10 @@ for (let n = 1; n <= NIVEAUX.length; n++) {
 for (const [s, v] of [['1000x2000/4', 5e5], ['M=1000x2000/4= 500 000 N.mm', 5e5], ['25000/3', 25000 / 3], ['8 333,33', 8333.33], ['500 000 x3/(25000)', 60], ['20×50²/6', 25000 / 3], ['235/60', 235 / 60], ['√(60²+3×20²)', Math.sqrt(4800)], ['32*150000/(π*30^3)', 32 * 15e4 / (Math.PI * 27e3)], ['-30', -30], ['−30,5', -30.5], ['2(3+4)', 14], ['2π', 2 * Math.PI], ['(32*8000/π)^(1/3)', Math.cbrt(32 * 8000 / Math.PI)], ['∛(1000)', 10], ['60 MPa', 60], ['3 000 mm³', 3000], ['12 kN', 12], ['5²', 25], ['-5²', -25], ['', NaN], ['abc', NaN], ['3+', NaN], ['1..2', NaN], ['(3', NaN]]) { const x = calcule(s); if (!(Object.is(x, NaN) && Object.is(v, NaN)) && !(Math.abs(x - v) < 1e-9 * Math.max(1, Math.abs(v)))) dit('calcul', JSON.stringify(s), x, v); }
 // questions à choix : quatre réponses différentes, une explication, pas de texte cassé
 const casse = /undefined|NaN|Infinity|\[object|—/;
-const question = (id, q, o, e) => { if (!Array.isArray(o) || o.length !== 4 || new Set(o).size !== 4) dit(id, 'réponses', o); if (!q || !e || casse.test([q, o, e].join(' '))) dit(id, 'texte', q); };
-for (const [k, b] of Object.entries(c.BANK)) b.q?.forEach((q, i) => question(`${k}-${i}`, q[0], q[1], q[2]));
+const question = (id, q, o, e, n = 4) => { if (!Array.isArray(o) || o.length !== n || new Set(o).size !== n) dit(id, 'réponses', o); if (!q || !e || casse.test([q, o, e].join(' '))) dit(id, 'texte', q); };
+for (const [k, b] of Object.entries(c.BANK)) b.q?.forEach((q, i) => { question(`${k}-${i}`, q[0], q[1], q[2], q[4] ? 5 : 4); if (q[4] && !(q[4] >= 2 && q[4] <= 4)) dit(k, i, 'nombre de bonnes réponses'); });
+// mécanique en images : trois ou quatre réponses, un ordre d'affichage complet, la bonne en premier dans la liste
+c.SENS.types.forEach((f, t) => { const bons = new Set(); for (let i = 0; i < 80; i++) { const q = f(); question(`image ${t}`, q.q, q.o, q.e, q.o.length); if (q.o.length < 3 || q.o.length > 4 || [...q.od].sort().join() !== q.o.map((_, i) => i).join() || casse.test(q.h)) dit('image', t, q.od, q.o); bons.add(q.od.indexOf(0)); } if (bons.size < 2 && t !== 4) dit('image', t, 'la bonne réponse est toujours à la même place'); });
 for (const [n, f] of Object.entries({ VUES: c.VUES, POUTRES: c.POUTRES, MENTAL: c.MENTAL, DIAG: c.DIAG, CALCS: c.CALCS, FONC: c.FONC })) for (let i = 0; i < 40; i++) f(10).forEach(q => question(n, q.q, q.o, q.e));
 // pièces 3D : le volume du dessin (théorème de la divergence sur les facettes) doit donner la masse annoncée
 const volume = f => f.reduce((v, { p }) => { for (let i = 1; i < p.length - 1; i++) { const [a, b, d] = [p[0], p[i], p[i + 1]]; v += (a[0] * (b[1] * d[2] - b[2] * d[1]) - a[1] * (b[0] * d[2] - b[2] * d[0]) + a[2] * (b[0] * d[1] - b[1] * d[0])) / 6; } return v; }, 0);

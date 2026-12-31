@@ -4,7 +4,7 @@ const B = window.BANK;
 const Q = {}, T = {};
 for (const [k, th] of Object.entries(B)) {
   T[k] = [];
-  const add = (q, id, x) => { Q[id] = { id, k, q: q[0], o: q[1], e: q[2], f: q[3], ...x }; T[k].push(id); };
+  const add = (q, id, x) => { Q[id] = { id, k, q: q[0], o: q[1], e: q[2], f: q[3], m: q[4], ...x }; T[k].push(id); };
   th.q?.forEach((q, i) => add(q, `${k}-${i}`));
   th.plans?.forEach((x, i) => x[3].forEach((q, j) => add(q, `${k}-${i}-${j}`, { g: k + i, pl: i })));
   th.textes?.forEach((x, i) => x[2].forEach((q, j) => add(q, `${k}-${i}-${j}`, { g: k + i, tx: i })));

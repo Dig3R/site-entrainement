@@ -15,7 +15,7 @@ html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--titre);line-height:1.08;margin:0;text-wrap:balance}
 h1{font-size:clamp(34px,5.4vw,52px);font-weight:800}h2{font-size:clamp(26px,3.4vw,32px);font-weight:700}h3{font-size:22px;font-weight:700}
-p{margin:.5em 0;text-align:justify;hyphens:auto}a{color:var(--b2)}
+p{margin:.5em 0;text-align:justify;hyphens:auto;hyphenate-limit-chars:7 3 3;-webkit-hyphenate-limit-before:3;-webkit-hyphenate-limit-after:3}a{color:var(--b2)}
 div.w{width:100%;max-width:1220px;margin:auto;padding-inline:max(16px,3vw)}
 .corps{padding-block:28px 56px}.corps>h2{margin:44px 0 12px}.corps>h2:first-child{margin-top:0}
 main{min-height:72vh;outline:0;display:block}
@@ -207,3 +207,6 @@ figure.bf{overflow:hidden;max-width:620px;margin-inline:auto}figure.bf .dwg{min-
 .rev{margin-bottom:30px}
 #quiz.duo{max-width:1400px;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:0 28px;align-items:start}#quiz.duo .haut-q{grid-column:1/-1}#quiz.duo .feuille{position:sticky;top:76px}
 @media(max-width:1000px){#quiz.duo{display:block}#quiz.duo .feuille{position:static}.scr{max-height:52vh}}
+/* pièces 3D */
+.dwg.s3{max-width:520px;margin-inline:auto}.dwg.s3 text{font-size:18px}.dwg.s3 .cd{font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+figure.s3f{max-width:540px}.fig2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:18px 0}.fig2 figure{margin:0;width:100%;display:grid;grid-template-rows:auto 1fr}

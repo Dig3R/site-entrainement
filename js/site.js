@@ -56,12 +56,12 @@ const dessinerBranche = (b, s) => { const z = $('grande'); if (!z) return; z.dat
 // ---- toutes les séries et tous les exercices
 const ligneTh = (t, sous, p, att, mot = 'Série') => `<div class="th"><div><b>${t}</b> <span class="mut">${sous}</span></div><span class="bar"><i style="width:${p * 100}%"></i></span><button class="btn g" ${att} aria-label="${mot} : ${t}">${mot}</button></div>`;
 const exercices = () => {
-  const n = erreurs().length, bq = k => ligneTh(B[k].nom, `${T[k].filter(i => S.a[i] === 1).length} sur ${T[k].length}`, T[k].filter(i => S.a[i] === 1).length / T[k].length, `data-t="${k}"`), gen = k => { const p = Object.values(PAS).find(x => x.gen === k), a = avance(p); return ligneTh(nom(k), a[1] ? a[1] + ' derniers' : 'valeurs nouvelles à chaque fois', a[0], `data-t="${k}"`); };
+  const n = erreurs().length, bq = k => ligneTh(B[k].nom, `${T[k].filter(i => S.a[i] === 1).length} sur ${T[k].length}`, T[k].filter(i => S.a[i] === 1).length / T[k].length, `data-t="${k}"`), gen = k => { const p = Object.values(PAS).find(x => x.gen === k), a = avance(p); return ligneTh(nom(k), a[1] ? a[1] + ' derniers' : k === 'fonc' ? `${Object.keys(SCENES).length} pièces, deux logiciels` : 'valeurs nouvelles à chaque fois', a[0], `data-t="${k}"`); };
   page('', 'Exercices', 'Tout est ici, sans passer par l\'arbre. Les questions ratées reviennent en premier.', `
 <div class="row"><button class="btn ${n ? 'go' : 'g'}" data-err="1" ${n ? '' : 'disabled'}>${n ? `Revoir mes erreurs (${n})` : 'Aucune erreur à revoir'}</button><button class="btn" data-x="sprint">Sprint poutres, 6 min</button></div>
 <h2>Poutres par niveaux</h2><div class="nivs">${NIVEAUX.map((v, i) => { const o = S.niv[i + 1]?.ok || 0; return `<a class="${o >= 3 ? 'ok' : ''}" href="#niveau-${i + 1}"><b class="num">${i + 1}</b><span><b>${v.t}</b>${trois(o)}</span></a>`; }).join('')}<a href="#melange"><b class="num">?</b><span><b>Mélange</b><span class="mut">Niveau surprise</span></span></a></div>
-<div class="two"><div><h2>Au hasard, sans fin</h2>${['calculs', 'poutres', 'diag', 'mental', 'vues'].map(gen).join('')}<h2>Plans</h2>${BR.plans.pas.filter(p => p.pl !== undefined).map(p => ligneTh(p.t, avance(p)[1], avance(p)[0], `data-pas="${p.id}"`, 'Lire')).join('')}</div>
-<div><h2>Questions de mécanique</h2>${['rdm', 'meth', 'stat', 'dessin', 'sym', 'mat', 'elem', 'fab', 'calc', 'dyn'].map(bq).join('')}</div></div>
+<div class="two"><div><h2>Au hasard, sans fin</h2>${['calculs', 'poutres', 'diag', 'mental', 'fonc', 'masse', 'vues'].map(gen).join('')}<h2>Plans</h2>${BR.plans.pas.filter(p => p.pl !== undefined).map(p => ligneTh(p.t, avance(p)[1], avance(p)[0], `data-pas="${p.id}"`, 'Lire')).join('')}</div>
+<div><h2>Questions de mécanique</h2>${['rdm', 'meth', 'stat', 'dessin', 'sym', 'cao', 'mat', 'elem', 'fab', 'calc', 'dyn'].map(bq).join('')}</div></div>
 <h2>Anglais</h2><div class="two"><div>${['gram', 'voc'].map(bq).join('')}</div><div>${['lire', 'ecoute'].map(bq).join('')}</div></div><div class="row">${BR.oral.pas.map(p => `<a class="btn g" href="#${p.h}">${p.t}</a>`).join('')}</div>`);
 };
 

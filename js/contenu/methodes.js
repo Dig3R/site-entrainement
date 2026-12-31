@@ -25,7 +25,8 @@ window.CARTE=[
 ['Guidages et roulements','Quelle bague serrer ?','({C|P})³','lecon-11',3],
 ['Vis, clavettes, soudures','Comment assembler ?','C = 0,2·F·d','lecon-12',3],
 ['Engrenages et courroies','Vitesse contre couple','{N2|N1} = {Z1|Z2}','lecon-13',3],
-['Procédés et CAO','Peut-on la fabriquer ?','série, forme, précision','lecon-14',3]]],
+['Procédés','Peut-on la fabriquer ?','série, forme, précision','lecon-14',3],
+['CAO','Quelle fonction, dans quel ordre ?','esquisse, fonctions, assemblage','lecon-19',3]]],
 ['Fluides','Liquides et gaz',[
 ['Hydrostatique et vérins','Quelle poussée ?','F = p·S','lecon-18',2],
 ['Écoulements','Quel débit, quelle vitesse ?','Q = v·S','lecon-18',1]]]];

@@ -67,7 +67,9 @@ const duJour = () => JOURS.find(d => d.d === jourDe()) || JOURS.find(d => d.d > 
 // ce qu'il y a de plus utile à faire maintenant
 const suite = () => {
   const q = enPause(); if (q) return { c: { h: 'quiz' }, t: `Reprendre : ${q.titre}` };
-  const j = duJour(), t = j?.l.find(x => !faite(x) && cible(x));
+  // d'abord les bases des jours passés, puis le programme du jour ; à la veille des tests, le jour passe avant
+  const j = duJour(), manque = x => !faite(x) && cible(x), avant = JOURS.filter(d => d.d < jourDe()).flatMap(d => d.l).filter(x => x.base), veille = JOURS.indexOf(j) >= JOURS.length - 2;
+  const t = (j ? veille ? [...j.l, ...avant] : [...avant, ...j.l] : []).find(manque);
   if (t) { const c = cible(t); return { c, t: c.p ? c.p.t : t.t }; }
   const p = [...BR.niveaux.pas, ...Object.values(PAS)].find(x => !acquis(x));
   return p ? { c: { p }, t: p.t, sup: 1 } : { c: { x: 'meca' }, t: 'Un examen blanc de plus', sup: 1 };

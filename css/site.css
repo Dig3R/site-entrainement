@@ -64,7 +64,7 @@ body{padding-bottom:62px}.en-quiz .basn{display:none}body.en-quiz{padding-bottom
 .suite::after{content:"";position:absolute;right:22px;top:50%;width:12px;height:12px;border:solid #10182b;border-width:3px 3px 0 0;translate:0 -50%;rotate:45deg}.suite:hover b{text-decoration:underline;text-underline-offset:4px}
 #jour{grid-area:jour;background:var(--bg);color:var(--ink);border-radius:16px;padding:18px;margin-bottom:28px}#jour h2{font-size:27px}#jour .mut{margin:2px 0 8px}#jour .taches li{min-height:50px}#jour .taches a,#jour .taches label{font-size:17px;padding:10px 0;line-height:1.25}#jour>.btn{width:100%;margin-top:14px}
 .leg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px;margin:0;font-size:16px}.leg span{display:flex;align-items:center;gap:5px}.leg .f{animation:none}
-@media(max-width:1020px){.acc-l{grid-template:"mnt" auto "arb" auto "jour" auto/minmax(0,1fr)}}
+@media(max-width:1180px){.acc-l{grid-template:"mnt" auto "arb" auto "jour" auto/minmax(0,1fr)}}
 @media(max-width:480px){#jour{margin-inline:-6px;padding-inline:14px}}
 
 /* l'arbre */

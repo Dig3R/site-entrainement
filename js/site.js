@@ -12,7 +12,7 @@ const accueil = () => {
 };
 const dessinerArbre = force => {
   const s = suite().c.p;
-  for (const c of ['meca', 'en']) { const z = $('ar-' + c); if (!z) return; const w = Math.floor(z.clientWidth / 2); if (!force && z.dataset.w === String(w)) continue; z.dataset.w = w; z.innerHTML = espalier(c, w, s, innerWidth > 1020); }
+  for (const c of ['meca', 'en']) { const z = $('ar-' + c); if (!z) return; const w = Math.floor(z.clientWidth / 2); if (!force && z.dataset.w === String(w)) continue; z.dataset.w = w; z.innerHTML = espalier(c, w, s, innerWidth > 1180); }
   const neuves = Object.values(PAS).filter(p => acquis(p) && !S.vu[p.id]);
   if (neuves.length) setTimeout(() => { neuves.forEach(p => S.vu[p.id] = 1); save(); }, 1600);
 };
